@@ -635,7 +635,7 @@ Unauthorized reproduction, distribution or commercial exploitation of the source
 
 **AgriLink — Connecting Agriculture, Markets & Logistics.**
 
-Developed with dedication by La Strategy.
+Developed with dedication by The Strategy.
 
 
 
