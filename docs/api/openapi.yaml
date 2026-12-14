@@ -1,0 +1,3094 @@
+openapi: 3.0.3
+info:
+  title: API AgriLink
+  version: 1.0.0
+  description: Plateforme de mise en relation agriculteurs, acheteurs et transporteurs,
+    avec séquestre simulé.
+paths:
+  /api/admin/disputes:
+    get:
+      operationId: admin_disputes_list
+      description: 'Litiges à arbitrer : libérer les fonds (RELEASE) ou rembourser
+        l''acheteur (REFUND).'
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - OPEN
+          - RESOLVED
+        description: |-
+          * `OPEN` - Ouvert
+          * `RESOLVED` - Résolu
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDisputeList'
+          description: ''
+  /api/admin/disputes/{id}:
+    get:
+      operationId: admin_disputes_retrieve
+      description: 'Litiges à arbitrer : libérer les fonds (RELEASE) ou rembourser
+        l''acheteur (REFUND).'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) litige.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dispute'
+          description: ''
+  /api/admin/disputes/{id}/resolve:
+    post:
+      operationId: admin_disputes_resolve_create
+      description: 'Litiges à arbitrer : libérer les fonds (RELEASE) ou rembourser
+        l''acheteur (REFUND).'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) litige.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Dispute'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Dispute'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Dispute'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dispute'
+          description: ''
+  /api/admin/products:
+    get:
+      operationId: admin_products_list
+      description: Modération des annonces de produits (mise en pause ou suppression).
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: integer
+      - in: query
+        name: farmer
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - ACTIVE
+          - PAUSED
+          - SOLD_OUT
+        description: |-
+          * `ACTIVE` - Actif
+          * `PAUSED` - En pause
+          * `SOLD_OUT` - Épuisé
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedModerateProductList'
+          description: ''
+  /api/admin/products/{id}:
+    get:
+      operationId: admin_products_retrieve
+      description: Modération des annonces de produits (mise en pause ou suppression).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) produit.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModerateProduct'
+          description: ''
+    patch:
+      operationId: admin_products_partial_update
+      description: Modération des annonces de produits (mise en pause ou suppression).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) produit.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedModerateProduct'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedModerateProduct'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedModerateProduct'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModerateProduct'
+          description: ''
+    delete:
+      operationId: admin_products_destroy
+      description: Modération des annonces de produits (mise en pause ou suppression).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) produit.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/admin/stats:
+    get:
+      operationId: admin_stats_retrieve
+      description: Indicateurs du tableau de bord administrateur.
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/admin/users:
+    get:
+      operationId: admin_users_list
+      description: 'Valider ou suspendre des comptes (champs modifiables : is_verified,
+        is_active).'
+      parameters:
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - in: query
+        name: is_verified
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - in: query
+        name: role
+        schema:
+          type: string
+          enum:
+          - ADMIN
+          - BUYER
+          - CARRIER
+          - FARMER
+        description: |-
+          * `FARMER` - Agriculteur
+          * `BUYER` - Acheteur
+          * `CARRIER` - Transporteur
+          * `ADMIN` - Administrateur
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminUserList'
+          description: ''
+  /api/admin/users/{id}:
+    get:
+      operationId: admin_users_retrieve
+      description: 'Valider ou suspendre des comptes (champs modifiables : is_verified,
+        is_active).'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) utilisateur.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+          description: ''
+    patch:
+      operationId: admin_users_partial_update
+      description: 'Valider ou suspendre des comptes (champs modifiables : is_verified,
+        is_active).'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) utilisateur.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminUser'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminUser'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminUser'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+          description: ''
+  /api/admin/vehicles:
+    get:
+      operationId: admin_vehicles_list
+      description: Modération des offres de transport.
+      parameters:
+      - in: query
+        name: carrier
+        schema:
+          type: integer
+      - in: query
+        name: is_available
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - PICKUP
+          - TRICYCLE
+          - TRUCK
+          - VAN
+        description: |-
+          * `PICKUP` - Pick-up
+          * `VAN` - Camionnette
+          * `TRICYCLE` - Tricycle
+          * `TRUCK` - Camion
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedModerateVehicleList'
+          description: ''
+  /api/admin/vehicles/{id}:
+    get:
+      operationId: admin_vehicles_retrieve
+      description: Modération des offres de transport.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) véhicule.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModerateVehicle'
+          description: ''
+    patch:
+      operationId: admin_vehicles_partial_update
+      description: Modération des offres de transport.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) véhicule.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedModerateVehicle'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedModerateVehicle'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedModerateVehicle'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModerateVehicle'
+          description: ''
+    delete:
+      operationId: admin_vehicles_destroy
+      description: Modération des offres de transport.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) véhicule.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/auth/login:
+    post:
+      operationId: auth_login_create
+      description: Connexion par e-mail et mot de passe. Retourne les jetons JWT et
+        le profil.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailTokenObtainPair'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmailTokenObtainPair'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmailTokenObtainPair'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmailTokenObtainPair'
+          description: ''
+  /api/auth/refresh:
+    post:
+      operationId: auth_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/auth/register:
+    post:
+      operationId: auth_register_create
+      description: Inscription avec choix du type de compte (agriculteur, acheteur
+        ou transporteur).
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Register'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Register'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Register'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Register'
+          description: ''
+  /api/categories:
+    get:
+      operationId: categories_list
+      description: Catégories de produits (lecture publique, gestion via l'administration).
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      tags:
+      - categories
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+          description: ''
+  /api/categories/{id}:
+    get:
+      operationId: categories_retrieve
+      description: Catégories de produits (lecture publique, gestion via l'administration).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) catégorie.
+        required: true
+      tags:
+      - categories
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+  /api/conversations:
+    get:
+      operationId: conversations_list
+      description: 'Messagerie : conversations de l''utilisateur, rattachées à une
+        commande ou à un produit.'
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      tags:
+      - conversations
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Conversation'
+          description: ''
+    post:
+      operationId: conversations_create
+      description: 'Messagerie : conversations de l''utilisateur, rattachées à une
+        commande ou à un produit.'
+      tags:
+      - conversations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Conversation'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Conversation'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Conversation'
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+          description: ''
+  /api/conversations/{id}:
+    get:
+      operationId: conversations_retrieve
+      description: 'Messagerie : conversations de l''utilisateur, rattachées à une
+        commande ou à un produit.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) conversation.
+        required: true
+      tags:
+      - conversations
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+          description: ''
+  /api/conversations/{id}/messages:
+    get:
+      operationId: conversations_messages_retrieve
+      description: 'Messagerie : conversations de l''utilisateur, rattachées à une
+        commande ou à un produit.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) conversation.
+        required: true
+      tags:
+      - conversations
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+          description: ''
+    post:
+      operationId: conversations_messages_create
+      description: 'Messagerie : conversations de l''utilisateur, rattachées à une
+        commande ou à un produit.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) conversation.
+        required: true
+      tags:
+      - conversations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Conversation'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Conversation'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Conversation'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+          description: ''
+  /api/me:
+    get:
+      operationId: me_retrieve
+      description: Profil de l'utilisateur connecté.
+      tags:
+      - me
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+    put:
+      operationId: me_update
+      description: Profil de l'utilisateur connecté.
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Me'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Me'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Me'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+    patch:
+      operationId: me_partial_update
+      description: Profil de l'utilisateur connecté.
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMe'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMe'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMe'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+  /api/orders:
+    get:
+      operationId: orders_list
+      description: Commandes de l'utilisateur connecté (acheteur, agriculteur ou transporteur
+        concerné).
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - ACCEPTED
+          - CANCELLED
+          - CREATED
+          - DELIVERED
+          - DISPUTED
+          - IN_TRANSIT
+          - PAID_ESCROW
+          - VALIDATED
+        description: |-
+          * `CREATED` - Créée
+          * `PAID_ESCROW` - Payée, en séquestre
+          * `ACCEPTED` - Acceptée
+          * `IN_TRANSIT` - En transport
+          * `DELIVERED` - Livrée
+          * `VALIDATED` - Validée, fonds libérés
+          * `DISPUTED` - Litige
+          * `CANCELLED` - Annulée
+      tags:
+      - orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOrderList'
+          description: ''
+    post:
+      operationId: orders_create
+      description: 'Crée une commande (acheteur) : produits d''un seul agriculteur,
+        transporteur facultatif.'
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Order'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Order'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Order'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/orders/{id}:
+    get:
+      operationId: orders_retrieve
+      description: Commandes de l'utilisateur connecté (acheteur, agriculteur ou transporteur
+        concerné).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) commande.
+        required: true
+      tags:
+      - orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/orders/{id}/accept:
+    post:
+      operationId: orders_accept_create
+      description: L'agriculteur accepte (accept=true) ou refuse (accept=false, remboursement)
+        la commande.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) commande.
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Order'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Order'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Order'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/orders/{id}/cancel:
+    post:
+      operationId: orders_cancel_create
+      description: Commandes de l'utilisateur connecté (acheteur, agriculteur ou transporteur
+        concerné).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) commande.
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Order'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Order'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Order'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/orders/{id}/confirm:
+    post:
+      operationId: orders_confirm_create
+      description: 'Confirmation de réception par l''acheteur : libération des fonds.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) commande.
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Order'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Order'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Order'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/orders/{id}/delivered:
+    post:
+      operationId: orders_delivered_create
+      description: Commandes de l'utilisateur connecté (acheteur, agriculteur ou transporteur
+        concerné).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) commande.
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Order'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Order'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Order'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/orders/{id}/dispute:
+    post:
+      operationId: orders_dispute_create
+      description: 'Signale un problème : les fonds sont gelés jusqu''à la décision
+        de l''administrateur.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) commande.
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Order'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Order'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Order'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/orders/{id}/pay:
+    post:
+      operationId: orders_pay_create
+      description: 'Paiement simulé : les fonds sont bloqués en séquestre.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) commande.
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Order'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Order'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Order'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/orders/{id}/reviews:
+    post:
+      operationId: orders_reviews_create
+      description: Note l'agriculteur ou le transporteur après validation de la commande.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) commande.
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Order'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Order'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Order'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/orders/{id}/transport:
+    post:
+      operationId: orders_transport_create
+      description: Prise en charge de la marchandise (transporteur, ou agriculteur
+        si aucun transporteur).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) commande.
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Order'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Order'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Order'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/products:
+    get:
+      operationId: products_list
+      description: Catalogue public ; création et gestion réservées aux agriculteurs
+        (leurs propres annonces).
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: integer
+      - in: query
+        name: category_name
+        schema:
+          type: string
+      - in: query
+        name: city
+        schema:
+          type: string
+      - in: query
+        name: farmer
+        schema:
+          type: integer
+      - in: query
+        name: max_price
+        schema:
+          type: number
+      - in: query
+        name: min_price
+        schema:
+          type: number
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - in: query
+        name: region
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      tags:
+      - products
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProductList'
+          description: ''
+    post:
+      operationId: products_create
+      description: Catalogue public ; création et gestion réservées aux agriculteurs
+        (leurs propres annonces).
+      tags:
+      - products
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Product'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Product'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+  /api/products/{id}:
+    get:
+      operationId: products_retrieve
+      description: Catalogue public ; création et gestion réservées aux agriculteurs
+        (leurs propres annonces).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) produit.
+        required: true
+      tags:
+      - products
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+    put:
+      operationId: products_update
+      description: Catalogue public ; création et gestion réservées aux agriculteurs
+        (leurs propres annonces).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) produit.
+        required: true
+      tags:
+      - products
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Product'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Product'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+    patch:
+      operationId: products_partial_update
+      description: Catalogue public ; création et gestion réservées aux agriculteurs
+        (leurs propres annonces).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) produit.
+        required: true
+      tags:
+      - products
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProduct'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProduct'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProduct'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+    delete:
+      operationId: products_destroy
+      description: Catalogue public ; création et gestion réservées aux agriculteurs
+        (leurs propres annonces).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) produit.
+        required: true
+      tags:
+      - products
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/products/{id}/images:
+    post:
+      operationId: products_images_create
+      description: Catalogue public ; création et gestion réservées aux agriculteurs
+        (leurs propres annonces).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) produit.
+        required: true
+      tags:
+      - products
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Product'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Product'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+  /api/products/{id}/images/{image_id}:
+    delete:
+      operationId: products_images_destroy
+      description: Catalogue public ; création et gestion réservées aux agriculteurs
+        (leurs propres annonces).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) produit.
+        required: true
+      - in: path
+        name: image_id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - products
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/vehicles:
+    get:
+      operationId: vehicles_list
+      description: Offres de transport publiques ; gestion réservée aux transporteurs
+        (leurs propres véhicules).
+      parameters:
+      - in: query
+        name: carrier
+        schema:
+          type: integer
+      - in: query
+        name: max_price
+        schema:
+          type: number
+      - in: query
+        name: min_capacity
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Quel champ utiliser pour classer les résultats.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un terme de recherche.
+        schema:
+          type: string
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - PICKUP
+          - TRICYCLE
+          - TRUCK
+          - VAN
+        description: |-
+          * `PICKUP` - Pick-up
+          * `VAN` - Camionnette
+          * `TRICYCLE` - Tricycle
+          * `TRUCK` - Camion
+      - in: query
+        name: zone
+        schema:
+          type: string
+      tags:
+      - vehicles
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVehicleList'
+          description: ''
+    post:
+      operationId: vehicles_create
+      description: Offres de transport publiques ; gestion réservée aux transporteurs
+        (leurs propres véhicules).
+      tags:
+      - vehicles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Vehicle'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Vehicle'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Vehicle'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+          description: ''
+  /api/vehicles/{id}:
+    get:
+      operationId: vehicles_retrieve
+      description: Offres de transport publiques ; gestion réservée aux transporteurs
+        (leurs propres véhicules).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) véhicule.
+        required: true
+      tags:
+      - vehicles
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+          description: ''
+    put:
+      operationId: vehicles_update
+      description: Offres de transport publiques ; gestion réservée aux transporteurs
+        (leurs propres véhicules).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) véhicule.
+        required: true
+      tags:
+      - vehicles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Vehicle'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Vehicle'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Vehicle'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+          description: ''
+    patch:
+      operationId: vehicles_partial_update
+      description: Offres de transport publiques ; gestion réservée aux transporteurs
+        (leurs propres véhicules).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) véhicule.
+        required: true
+      tags:
+      - vehicles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedVehicle'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedVehicle'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedVehicle'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+          description: ''
+    delete:
+      operationId: vehicles_destroy
+      description: Offres de transport publiques ; gestion réservée aux transporteurs
+        (leurs propres véhicules).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) véhicule.
+        required: true
+      tags:
+      - vehicles
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/vehicles/{id}/images:
+    post:
+      operationId: vehicles_images_create
+      description: Offres de transport publiques ; gestion réservée aux transporteurs
+        (leurs propres véhicules).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) véhicule.
+        required: true
+      tags:
+      - vehicles
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Vehicle'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Vehicle'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+          description: ''
+  /api/vehicles/{id}/images/{image_id}:
+    delete:
+      operationId: vehicles_images_destroy
+      description: Offres de transport publiques ; gestion réservée aux transporteurs
+        (leurs propres véhicules).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) véhicule.
+        required: true
+      - in: path
+        name: image_id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - vehicles
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/wallet:
+    get:
+      operationId: wallet_retrieve
+      description: 'Portefeuille : fonds en attente (séquestre) et fonds libérés.'
+      tags:
+      - wallet
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+components:
+  schemas:
+    AdminUser:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+          title: Nom complet
+        phone:
+          type: string
+          readOnly: true
+          nullable: true
+          title: Téléphone
+        role:
+          allOf:
+          - $ref: '#/components/schemas/Role72cEnum'
+          readOnly: true
+        region:
+          type: string
+          readOnly: true
+        city:
+          type: string
+          readOnly: true
+        main_crop:
+          type: string
+          readOnly: true
+          title: Culture principale
+        coverage_zone:
+          type: string
+          readOnly: true
+          title: Zone de couverture
+        is_verified:
+          type: boolean
+          title: Compte validé
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Date d’inscription
+        is_active:
+          type: boolean
+          title: Actif
+          description: Précise si l’utilisateur doit être considéré comme actif. Décochez
+            ceci plutôt que de supprimer le compte.
+      required:
+      - city
+      - coverage_zone
+      - date_joined
+      - email
+      - full_name
+      - id
+      - main_crop
+      - phone
+      - region
+      - role
+    BlankEnum:
+      enum:
+      - ''
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nom
+          maxLength: 80
+      required:
+      - id
+      - name
+    ContactUser:
+      type: object
+      description: 'Profil d''un participant à une commande : le téléphone devient
+        visible.'
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        full_name:
+          type: string
+          title: Nom complet
+          maxLength: 150
+        role:
+          $ref: '#/components/schemas/Role72cEnum'
+        region:
+          type: string
+          maxLength: 80
+        city:
+          type: string
+          maxLength: 80
+        is_verified:
+          type: boolean
+          title: Compte validé
+        rating:
+          type: number
+          format: float
+          readOnly: true
+        phone:
+          type: string
+          nullable: true
+          title: Téléphone
+          maxLength: 20
+      required:
+      - full_name
+      - id
+      - rating
+    Conversation:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        order:
+          type: integer
+          nullable: true
+        order_reference:
+          type: string
+          readOnly: true
+        product:
+          type: integer
+          nullable: true
+        product_name:
+          type: string
+          readOnly: true
+        participants:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicUser'
+          readOnly: true
+        last_message:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        unread_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - last_message
+      - order_reference
+      - participants
+      - product_name
+      - unread_count
+    DecisionEnum:
+      enum:
+      - RELEASE
+      - REFUND
+      type: string
+      description: |-
+        * `RELEASE` - Libérer les fonds
+        * `REFUND` - Rembourser l'acheteur
+    Dispute:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        order:
+          type: integer
+        order_reference:
+          type: string
+          readOnly: true
+        order_status:
+          type: string
+          readOnly: true
+        order_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,0})?$
+          readOnly: true
+        opened_by:
+          type: integer
+        opened_by_name:
+          type: string
+          readOnly: true
+        reason:
+          type: string
+          maxLength: 300
+        status:
+          $ref: '#/components/schemas/DisputeStatusEnum'
+        decision:
+          oneOf:
+          - $ref: '#/components/schemas/DecisionEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        resolved_by:
+          type: integer
+          nullable: true
+        opened_at:
+          type: string
+          format: date-time
+          readOnly: true
+        resolved_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - id
+      - opened_at
+      - opened_by
+      - opened_by_name
+      - order
+      - order_reference
+      - order_status
+      - order_total
+      - reason
+    DisputeStatusEnum:
+      enum:
+      - OPEN
+      - RESOLVED
+      type: string
+      description: |-
+        * `OPEN` - Ouvert
+        * `RESOLVED` - Résolu
+    EmailTokenObtainPair:
+      type: object
+      properties:
+        email:
+          type: string
+          writeOnly: true
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - email
+      - password
+    Me:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        full_name:
+          type: string
+          title: Nom complet
+          maxLength: 150
+        phone:
+          type: string
+          nullable: true
+          title: Téléphone
+          maxLength: 20
+        role:
+          allOf:
+          - $ref: '#/components/schemas/Role72cEnum'
+          readOnly: true
+        region:
+          type: string
+          maxLength: 80
+        city:
+          type: string
+          maxLength: 80
+        main_crop:
+          type: string
+          title: Culture principale
+          maxLength: 80
+        coverage_zone:
+          type: string
+          title: Zone de couverture
+          maxLength: 120
+        is_verified:
+          type: boolean
+          readOnly: true
+          title: Compte validé
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Date d’inscription
+      required:
+      - date_joined
+      - email
+      - full_name
+      - id
+      - is_verified
+      - role
+    ModerateProduct:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        farmer:
+          allOf:
+          - $ref: '#/components/schemas/PublicUser'
+          readOnly: true
+        category:
+          type: integer
+          readOnly: true
+        category_name:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+          title: Nom
+        description:
+          type: string
+          readOnly: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,0})?$
+          readOnly: true
+          title: Prix unitaire (FCFA)
+        unit:
+          type: string
+          readOnly: true
+          title: Unité
+        stock:
+          type: integer
+          readOnly: true
+        min_quantity:
+          type: integer
+          readOnly: true
+          title: Quantité minimale
+        region:
+          type: string
+          readOnly: true
+        city:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/Status461Enum'
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductImage'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - category
+      - category_name
+      - city
+      - created_at
+      - description
+      - farmer
+      - id
+      - images
+      - min_quantity
+      - name
+      - price
+      - region
+      - stock
+      - unit
+    ModerateVehicle:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        carrier:
+          allOf:
+          - $ref: '#/components/schemas/PublicUser'
+          readOnly: true
+        type:
+          allOf:
+          - $ref: '#/components/schemas/TypeEnum'
+          readOnly: true
+        type_label:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        capacity_kg:
+          type: integer
+          readOnly: true
+          title: Capacité (kg)
+        zone:
+          type: string
+          readOnly: true
+          title: Zone de couverture
+        base_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,0})?$
+          readOnly: true
+          title: Tarif de base (FCFA)
+        is_available:
+          type: boolean
+          title: Disponible
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/VehicleImage'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - base_price
+      - capacity_kg
+      - carrier
+      - created_at
+      - description
+      - id
+      - images
+      - type
+      - type_label
+      - zone
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        reference:
+          type: string
+          maxLength: 20
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        status_label:
+          type: string
+          readOnly: true
+        buyer:
+          allOf:
+          - $ref: '#/components/schemas/ContactUser'
+          readOnly: true
+        farmer:
+          allOf:
+          - $ref: '#/components/schemas/ContactUser'
+          readOnly: true
+        carrier:
+          allOf:
+          - $ref: '#/components/schemas/ContactUser'
+          readOnly: true
+        vehicle:
+          type: integer
+          nullable: true
+        vehicle_label:
+          type: string
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+          readOnly: true
+        products_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,0})?$
+        transport_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,0})?$
+        commission:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,0})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,0})?$
+          readOnly: true
+        delivery_city:
+          type: string
+          maxLength: 80
+        delivery_address:
+          type: string
+          maxLength: 200
+        dispute_status:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        paid_at:
+          type: string
+          format: date-time
+          nullable: true
+        delivered_at:
+          type: string
+          format: date-time
+          nullable: true
+        validated_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - buyer
+      - carrier
+      - created_at
+      - delivery_city
+      - dispute_status
+      - farmer
+      - id
+      - items
+      - status_label
+      - total
+      - vehicle_label
+    OrderItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+        product_name:
+          type: string
+          readOnly: true
+        unit:
+          type: string
+          readOnly: true
+        quantity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,0})?$
+        line_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,0})?$
+          readOnly: true
+      required:
+      - id
+      - line_total
+      - product
+      - product_name
+      - quantity
+      - unit
+      - unit_price
+    OrderStatusEnum:
+      enum:
+      - CREATED
+      - PAID_ESCROW
+      - ACCEPTED
+      - IN_TRANSIT
+      - DELIVERED
+      - VALIDATED
+      - DISPUTED
+      - CANCELLED
+      type: string
+      description: |-
+        * `CREATED` - Créée
+        * `PAID_ESCROW` - Payée, en séquestre
+        * `ACCEPTED` - Acceptée
+        * `IN_TRANSIT` - En transport
+        * `DELIVERED` - Livrée
+        * `VALIDATED` - Validée, fonds libérés
+        * `DISPUTED` - Litige
+        * `CANCELLED` - Annulée
+    PaginatedAdminUserList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminUser'
+    PaginatedDisputeList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Dispute'
+    PaginatedModerateProductList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModerateProduct'
+    PaginatedModerateVehicleList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModerateVehicle'
+    PaginatedOrderList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+    PaginatedProductList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+    PaginatedVehicleList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Vehicle'
+    PatchedAdminUser:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+          title: Nom complet
+        phone:
+          type: string
+          readOnly: true
+          nullable: true
+          title: Téléphone
+        role:
+          allOf:
+          - $ref: '#/components/schemas/Role72cEnum'
+          readOnly: true
+        region:
+          type: string
+          readOnly: true
+        city:
+          type: string
+          readOnly: true
+        main_crop:
+          type: string
+          readOnly: true
+          title: Culture principale
+        coverage_zone:
+          type: string
+          readOnly: true
+          title: Zone de couverture
+        is_verified:
+          type: boolean
+          title: Compte validé
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Date d’inscription
+        is_active:
+          type: boolean
+          title: Actif
+          description: Précise si l’utilisateur doit être considéré comme actif. Décochez
+            ceci plutôt que de supprimer le compte.
+    PatchedMe:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        full_name:
+          type: string
+          title: Nom complet
+          maxLength: 150
+        phone:
+          type: string
+          nullable: true
+          title: Téléphone
+          maxLength: 20
+        role:
+          allOf:
+          - $ref: '#/components/schemas/Role72cEnum'
+          readOnly: true
+        region:
+          type: string
+          maxLength: 80
+        city:
+          type: string
+          maxLength: 80
+        main_crop:
+          type: string
+          title: Culture principale
+          maxLength: 80
+        coverage_zone:
+          type: string
+          title: Zone de couverture
+          maxLength: 120
+        is_verified:
+          type: boolean
+          readOnly: true
+          title: Compte validé
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Date d’inscription
+    PatchedModerateProduct:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        farmer:
+          allOf:
+          - $ref: '#/components/schemas/PublicUser'
+          readOnly: true
+        category:
+          type: integer
+          readOnly: true
+        category_name:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+          title: Nom
+        description:
+          type: string
+          readOnly: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,0})?$
+          readOnly: true
+          title: Prix unitaire (FCFA)
+        unit:
+          type: string
+          readOnly: true
+          title: Unité
+        stock:
+          type: integer
+          readOnly: true
+        min_quantity:
+          type: integer
+          readOnly: true
+          title: Quantité minimale
+        region:
+          type: string
+          readOnly: true
+        city:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/Status461Enum'
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductImage'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedModerateVehicle:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        carrier:
+          allOf:
+          - $ref: '#/components/schemas/PublicUser'
+          readOnly: true
+        type:
+          allOf:
+          - $ref: '#/components/schemas/TypeEnum'
+          readOnly: true
+        type_label:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        capacity_kg:
+          type: integer
+          readOnly: true
+          title: Capacité (kg)
+        zone:
+          type: string
+          readOnly: true
+          title: Zone de couverture
+        base_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,0})?$
+          readOnly: true
+          title: Tarif de base (FCFA)
+        is_available:
+          type: boolean
+          title: Disponible
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/VehicleImage'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedProduct:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        farmer:
+          allOf:
+          - $ref: '#/components/schemas/PublicUser'
+          readOnly: true
+        category:
+          type: integer
+        category_name:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          title: Nom
+          maxLength: 120
+        description:
+          type: string
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,0})?$
+          title: Prix unitaire (FCFA)
+        unit:
+          type: string
+          title: Unité
+          maxLength: 20
+        stock:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        min_quantity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Quantité minimale
+        region:
+          type: string
+          maxLength: 80
+        city:
+          type: string
+          maxLength: 80
+        status:
+          $ref: '#/components/schemas/Status461Enum'
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductImage'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedVehicle:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        carrier:
+          allOf:
+          - $ref: '#/components/schemas/PublicUser'
+          readOnly: true
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        type_label:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          maxLength: 200
+        capacity_kg:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Capacité (kg)
+        zone:
+          type: string
+          title: Zone de couverture
+          maxLength: 120
+        base_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,0})?$
+          title: Tarif de base (FCFA)
+        is_available:
+          type: boolean
+          title: Disponible
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/VehicleImage'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        farmer:
+          allOf:
+          - $ref: '#/components/schemas/PublicUser'
+          readOnly: true
+        category:
+          type: integer
+        category_name:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          title: Nom
+          maxLength: 120
+        description:
+          type: string
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,0})?$
+          title: Prix unitaire (FCFA)
+        unit:
+          type: string
+          title: Unité
+          maxLength: 20
+        stock:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        min_quantity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Quantité minimale
+        region:
+          type: string
+          maxLength: 80
+        city:
+          type: string
+          maxLength: 80
+        status:
+          $ref: '#/components/schemas/Status461Enum'
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductImage'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - category
+      - category_name
+      - created_at
+      - farmer
+      - id
+      - images
+      - name
+      - price
+    ProductImage:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        image:
+          type: string
+          format: uri
+      required:
+      - id
+      - image
+    PublicUser:
+      type: object
+      description: 'Profil visible par tous : aucune coordonnée privée.'
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        full_name:
+          type: string
+          title: Nom complet
+          maxLength: 150
+        role:
+          $ref: '#/components/schemas/Role72cEnum'
+        region:
+          type: string
+          maxLength: 80
+        city:
+          type: string
+          maxLength: 80
+        is_verified:
+          type: boolean
+          title: Compte validé
+        rating:
+          type: number
+          format: float
+          readOnly: true
+      required:
+      - full_name
+      - id
+      - rating
+    Register:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+        full_name:
+          type: string
+          title: Nom complet
+          maxLength: 150
+        phone:
+          type: string
+          maxLength: 20
+        role:
+          $ref: '#/components/schemas/RegisterRoleEnum'
+        region:
+          type: string
+          maxLength: 80
+        city:
+          type: string
+          maxLength: 80
+        main_crop:
+          type: string
+          title: Culture principale
+          maxLength: 80
+        coverage_zone:
+          type: string
+          title: Zone de couverture
+          maxLength: 120
+      required:
+      - email
+      - full_name
+      - id
+      - password
+      - phone
+      - role
+    RegisterRoleEnum:
+      enum:
+      - FARMER
+      - BUYER
+      - CARRIER
+      type: string
+      description: |-
+        * `FARMER` - Agriculteur
+        * `BUYER` - Acheteur
+        * `CARRIER` - Transporteur
+    Role72cEnum:
+      enum:
+      - FARMER
+      - BUYER
+      - CARRIER
+      - ADMIN
+      type: string
+      description: |-
+        * `FARMER` - Agriculteur
+        * `BUYER` - Acheteur
+        * `CARRIER` - Transporteur
+        * `ADMIN` - Administrateur
+    Status461Enum:
+      enum:
+      - ACTIVE
+      - PAUSED
+      - SOLD_OUT
+      type: string
+      description: |-
+        * `ACTIVE` - Actif
+        * `PAUSED` - En pause
+        * `SOLD_OUT` - Épuisé
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          writeOnly: true
+      required:
+      - access
+      - refresh
+    TypeEnum:
+      enum:
+      - PICKUP
+      - VAN
+      - TRICYCLE
+      - TRUCK
+      type: string
+      description: |-
+        * `PICKUP` - Pick-up
+        * `VAN` - Camionnette
+        * `TRICYCLE` - Tricycle
+        * `TRUCK` - Camion
+    Vehicle:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        carrier:
+          allOf:
+          - $ref: '#/components/schemas/PublicUser'
+          readOnly: true
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        type_label:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          maxLength: 200
+        capacity_kg:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Capacité (kg)
+        zone:
+          type: string
+          title: Zone de couverture
+          maxLength: 120
+        base_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,0})?$
+          title: Tarif de base (FCFA)
+        is_available:
+          type: boolean
+          title: Disponible
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/VehicleImage'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - base_price
+      - capacity_kg
+      - carrier
+      - created_at
+      - id
+      - images
+      - type
+      - type_label
+      - zone
+    VehicleImage:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        image:
+          type: string
+          format: uri
+      required:
+      - id
+      - image
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
